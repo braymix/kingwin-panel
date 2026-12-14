@@ -16,7 +16,7 @@ from app.main import create_app
 from tests.conftest import PASSWORD
 from tests.test_docker import FakeDockerClient
 
-PUBLIC_PREFIXES = ("/health", "/login", "/static")
+PUBLIC_PREFIXES = ("/health", "/login", "/static", "/manifest.webmanifest", "/sw.js", "/offline")
 
 
 def make_client(
@@ -217,3 +217,43 @@ def test_api_apps_df_has_bytes(auth: TestClient) -> None:
     df = auth.get("/api/apps").json()["server"]["df"]
     assert df[0]["Name"] == "Images"
     assert df[0]["bytes"] == int(2.65 * 1e9)
+
+
+def test_pwa_manifest_sw_offline_icons_public(client: TestClient) -> None:
+    m = client.get("/manifest.webmanifest")
+    assert m.status_code == 200
+    data = m.json()
+    assert data["name"] == "Kingwin Panel"
+    assert data["display"] == "standalone"
+    assert data["start_url"] == "/"
+    assert len(data["icons"]) == 3
+    assert any(i.get("purpose") == "maskable" for i in data["icons"])
+
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200
+    assert "javascript" in sw.headers["content-type"]
+    assert "__ASSET_VERSION__" not in sw.text  # sostituito con l'hash reale
+    assert "kingwin-panel-" in sw.text
+    assert sw.headers["service-worker-allowed"] == "/"
+
+    off = client.get("/offline")
+    assert off.status_code == 200
+    assert "offline" in off.text.lower()
+
+    for icon in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
+        r = client.get(f"/static/icons/{icon}")
+        assert r.status_code == 200, icon
+        assert r.headers["content-type"] == "image/png"
+
+
+def test_csp_allows_manifest_and_worker(client: TestClient) -> None:
+    csp = client.get("/login").headers["content-security-policy"]
+    assert "manifest-src 'self'" in csp
+    assert "worker-src 'self'" in csp
+
+
+def test_index_has_install_card_and_meta(auth: TestClient) -> None:
+    page = auth.get("/").text
+    assert 'id="install-card"' in page
+    assert 'rel="manifest"' in page
+    assert 'name="apple-mobile-web-app-capable"' in page

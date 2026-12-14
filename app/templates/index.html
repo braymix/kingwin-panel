@@ -1,6 +1,16 @@
 {% extends "base.html" %}
 {% block extra_head %}<script src="/static/chart.umd.min.js?v={{ asset_version }}" defer></script>{% endblock %}
 {% block content %}
+<section class="card-glass install-card" id="install-card" hidden>
+  <div class="card-head">
+    <h2>📲 Installa l'app sul telefono</h2>
+    <button class="btn small glass" id="install-dismiss" type="button" aria-label="Chiudi">✕</button>
+  </div>
+  <p class="muted small">Kingwin Panel sulla schermata Home, come un'app vera.</p>
+  <button class="btn primary small" id="install-btn" type="button">Installa</button>
+  <p class="muted small" id="install-ios-hint" hidden>Su iPhone: tocca <b>Condividi</b> → <b>«Aggiungi alla schermata Home»</b>.</p>
+</section>
+
 <section class="hero card-glass" aria-label="Carico attuale del server">
   <div class="hero-side">
     <div class="now"><span class="now-num grad-text" id="kpi-cpu">–</span><span class="now-label">CPU ora</span></div>

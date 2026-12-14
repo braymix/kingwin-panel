@@ -181,6 +181,11 @@ h2 { font-size: .98rem; margin: 0; letter-spacing: -.01em; }
 .login-card label { font-weight: 650; font-size: .88rem; }
 .error-text { color: #fda4af; font-size: .88rem; }
 
+/* --- install PWA / offline ----------------------------------------------------------------- */
+.install-card .btn { margin-top: .5rem; }
+.offline-card { text-align: center; }
+.offline-card p { margin: .3rem 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .blob { animation: none; }
   .live-dot { animation: none; }

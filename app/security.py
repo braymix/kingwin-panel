@@ -142,6 +142,8 @@ def build_csp() -> str:
             "style-src 'self'",
             "connect-src 'self'",
             "font-src 'self'",
+            "manifest-src 'self'",
+            "worker-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

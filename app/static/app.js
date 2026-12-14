@@ -269,6 +269,40 @@
     } catch (_) { /* */ }
   }
 
+  // --- PWA: service worker + installazione ------------------------------------------------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () =>
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {})
+    );
+  }
+  let installEvent = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvent = e;
+    const card = $("#install-card");
+    if (card) card.hidden = false;
+  });
+  const installBtn = $("#install-btn");
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (!installEvent) return;
+      installEvent.prompt();
+      await installEvent.userChoice;
+      installEvent = null;
+      $("#install-card").hidden = true;
+    });
+  }
+  const installDismiss = $("#install-dismiss");
+  if (installDismiss) installDismiss.addEventListener("click", () => { $("#install-card").hidden = true; });
+  // iOS non emette beforeinstallprompt: mostra subito il banner con le istruzioni.
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches) {
+    const card = $("#install-card");
+    if (card) card.hidden = false;
+    const hint = $("#install-ios-hint");
+    if (hint) hint.hidden = false;
+    if (installBtn) installBtn.hidden = true;
+  }
+
   initCharts();
   refresh();
   setLive(true);

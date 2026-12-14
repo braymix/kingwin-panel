@@ -43,6 +43,7 @@ from app.security import (
 )
 
 BASE_DIR = Path(__file__).parent
+STATIC_DIR = BASE_DIR / "static"
 TEMPLATES = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 STATUS_LABELS = {
     "running": "attivo",
@@ -140,6 +141,46 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health", include_in_schema=False)
     def health() -> JSONResponse:
         return JSONResponse({"status": "ok", "docker": app.state.docker.healthy()})
+
+    @app.get("/manifest.webmanifest", include_in_schema=False)
+    def manifest() -> JSONResponse:
+        body = {
+            "name": "Kingwin Panel",
+            "short_name": "Kingwin",
+            "description": "Le app del server kingwin: stato, log, avvia/ferma/riavvia/redeploy.",
+            "start_url": "/",
+            "scope": "/",
+            "display": "standalone",
+            "background_color": "#070b16",
+            "theme_color": "#070b16",
+            "lang": "it",
+            "icons": [
+                {"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                {
+                    "src": "/static/icons/icon-maskable-512.png",
+                    "sizes": "512x512",
+                    "type": "image/png",
+                    "purpose": "maskable",
+                },
+            ],
+        }
+        return JSONResponse(body, media_type="application/manifest+json")
+
+    _SW_SOURCE = (STATIC_DIR / "sw.js").read_text().replace("__ASSET_VERSION__", _asset_version())
+
+    @app.get("/sw.js", include_in_schema=False)
+    def service_worker() -> Response:
+        # Dalla radice, così lo scope del service worker è "/".
+        return Response(
+            _SW_SOURCE,
+            media_type="text/javascript",
+            headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+        )
+
+    @app.get("/offline", include_in_schema=False)
+    def offline(request: Request) -> HTMLResponse:
+        return render(request, "offline.html")
 
     @app.get("/login")
     def login_page(request: Request) -> Response:

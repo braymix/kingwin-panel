@@ -12,6 +12,10 @@ Traefik), CPU/memoria, log, e azioni **avvia / ferma / riavvia / redeploy** (via
   dietro Traefik su `https://panel.185-91-127-214.sslip.io`.
 - **Accesso:** una sola password (`PANEL_PASSWORD_HASH` = sha256 hex nel `.env` sul server),
   sessione cookie firmata, CSRF su ogni POST, rate limit sul login, header di sicurezza (CSP ecc.).
+- **PWA installabile:** manifest + service worker + icone (anche maskable) — dal telefono:
+  Android/Chrome → "Aggiungi a schermata Home" (banner con pulsante), iPhone → Condividi →
+  «Aggiungi alla schermata Home». Offline: gli asset statici restano in cache, le pagine
+  cadono su `/offline`.
 
 ## Setup sul server (una volta)
 
