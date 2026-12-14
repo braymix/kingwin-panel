@@ -1,0 +1,46 @@
+<section class="kpis" aria-label="Stato del server">
+  <div class="kpi"><span class="kpi-num">{{ server.running or 0 }}/{{ server.containers or 0 }}</span><span class="kpi-label">contenitori attivi</span></div>
+  <div class="kpi"><span class="kpi-num">{{ apps|length }}</span><span class="kpi-label">app</span></div>
+  <div class="kpi"><span class="kpi-num">{{ server.images or 0 }}</span><span class="kpi-label">immagini</span></div>
+  <div class="kpi"><span class="kpi-num mono small-kpi">{% for d in server.df %}{% if d.Name == 'Images' %}{{ d.Size }} ({{ d.Reclaimable }}){% endif %}{% endfor %}</span><span class="kpi-label">disco immagini</span></div>
+  <div class="kpi"><span class="kpi-num mono small-kpi">docker {{ server.version or '?' }}</span><span class="kpi-label">motore</span></div>
+</section>
+<div class="apps-grid">
+  {% for app in apps %}
+  <section class="card app-card st-{{ app.status }}" data-app="{{ app.name }}">
+    <div class="app-head">
+      <h2 class="mono">{{ app.name }}</h2>
+      <span class="badge st-{{ app.status }}">{{ STATUS_LABELS[app.status] }}</span>
+      {% if app.tag %}<span class="tag mono" title="IMAGE_TAG in .env">{{ app.tag }}</span>{% endif %}
+      {% if app.host %}<a class="host small" href="https://{{ app.host }}" target="_blank" rel="noopener">{{ app.host }} ↗</a>{% endif %}
+    </div>
+    <ul class="containers">
+      {% for c in app.containers %}
+      <li class="container">
+        <span class="dot {{ c.status }}{% if c.health %} h-{{ c.health }}{% endif %}" title="{{ c.status }}{% if c.health %} · {{ c.health }}{% endif %}"></span>
+        <span class="cname mono">{{ c.name }}</span>
+        <span class="muted small ellipsis" title="{{ c.image }}">{{ c.image }}</span>
+        {% if c.stats %}
+        <span class="meter" role="img" aria-label="CPU {{ c.stats.cpu }}, memoria {{ c.stats.mem }}"><i style="width: {{ c.stats.cpu_pct }}%"></i></span>
+        <span class="mono tiny muted">{{ c.stats.cpu }}</span>
+        {% endif %}
+        <button class="btn small" type="button" data-logs="{{ c.name }}">Logs</button>
+      </li>
+      {% else %}
+      <li class="muted small">Nessun container.</li>
+      {% endfor %}
+    </ul>
+    {% if app.deployable %}
+    <div class="actions">
+      <button class="btn small ok" type="button" data-action="start" data-app="{{ app.name }}">Avvia</button>
+      <button class="btn small warn" type="button" data-action="stop" data-app="{{ app.name }}" data-confirm="Fermare {{ app.name }}?">Ferma</button>
+      <button class="btn small warn" type="button" data-action="restart" data-app="{{ app.name }}" data-confirm="Riavviare {{ app.name }}?">Riavvia</button>
+      <form class="redeploy" data-redeploy="{{ app.name }}">
+        <input type="text" name="tag" placeholder="sha-xxxxxxx o latest" pattern="^(sha-[0-9a-f]{7}|latest)$" aria-label="Tag immagine per {{ app.name }}" autocomplete="off">
+        <button class="btn small primary" type="submit">Redeploy</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>

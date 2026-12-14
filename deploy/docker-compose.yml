@@ -1,0 +1,43 @@
+# Kingwin Panel su kingwin. Va copiato in /srv/apps/kingwin-panel/docker-compose.yml.
+#
+# Regole della piattaforma rispettate:
+#   - NESSUN `ports:` — 80/443 li pubblica solo Traefik
+#   - router/service Traefik con prefisso `kingwinpanel-`
+# Il container legge il socket Docker (rw, per gestire i container) e /srv/apps
+# (rw, deploy-app.sh aggiorna IMAGE_TAG nel .env) e gira come deploy:docker (1000:999).
+services:
+  app:
+    image: ghcr.io/braymix/kingwin-panel:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    user: "1000:999"
+    env_file: .env
+    environment:
+      PANEL_APP_ENV: prod
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/apps:/srv/apps
+      - /srv/platform/bin:/srv/platform/bin:ro
+    networks: [edge]
+    stop_grace_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: edge
+      traefik.http.routers.kingwinpanel.rule: Host(`${PANEL_APP_HOST}`)
+      traefik.http.routers.kingwinpanel.entrypoints: websecure
+      traefik.http.routers.kingwinpanel.tls.certresolver: le
+      traefik.http.services.kingwinpanel.loadbalancer.server.port: '8000'
+
+networks:
+  edge:
+    external: true

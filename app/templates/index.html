@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="panel-root">
+  {% include "partials/apps.html" %}
+</div>
+<section class="card" id="jobs-card">
+  <div class="card-head"><h2>Deploy</h2><span class="muted small">ultimi job di redeploy</span></div>
+  <ul id="jobs" class="jobs"><li class="muted small">Nessun deploy recente.</li></ul>
+</section>
+<section class="card" id="log-card" hidden>
+  <div class="card-head"><h2 id="log-title">Logs</h2><button class="btn small" id="log-close" type="button">Chiudi</button></div>
+  <pre class="mono log-view" id="log-view"></pre>
+</section>
+<div id="toast" class="toast" role="status" hidden></div>
+{% endblock %}
