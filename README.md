@@ -43,6 +43,7 @@ Senza docker sotto mano il pannello mostra le app vuote: i test usano una CLI do
 | --- | --- | --- |
 | GET | `/health` | pubblico: stato del socket docker |
 | GET | `/api/apps` | JSON: server + app con container e stats |
+| GET | `/api/metrics` | serie temporale CPU/RAM (campioni ogni 5 s, ultimi 60 min) per i grafici |
 | GET | `/partials/apps` | HTML parciale della griglia (polling live) |
 | POST | `/api/apps/{app}/action` | `{"action": "start\|stop\|restart"}` via `docker compose` |
 | POST | `/api/apps/{app}/redeploy` | `{"tag": "sha-xxxxxxx\|latest"}` → job con output live |
