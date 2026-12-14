@@ -291,3 +291,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return resp
 
     return app
+
+
+app = create_app()
