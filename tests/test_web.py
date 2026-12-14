@@ -22,9 +22,12 @@ PUBLIC_PREFIXES = ("/health", "/login", "/static")
 def make_client(
     settings: Settings, apps_dir: Path, deploy_script: Path | None = None
 ) -> TestClient:
+    from app.metrics import MetricsSampler
+
     app = create_app(settings)
     fake = FakeDockerClient(apps_dir)
     app.state.docker = fake
+    app.state.metrics = MetricsSampler(fake, interval_s=5, max_samples=720)
     if deploy_script is not None:
         fake.deploy_script = str(deploy_script)
     return TestClient(app, base_url="https://testserver")
@@ -193,3 +196,24 @@ def test_prod_requires_password_and_secret(apps_dir: Path) -> None:
 
 def test_password_hash_constant_time(settings: Settings) -> None:
     assert settings.password_hash == hashlib.sha256(PASSWORD.encode()).hexdigest()
+
+
+def test_api_metrics_returns_samples(auth: TestClient) -> None:
+    r = auth.get("/api/metrics")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["interval_s"] == 5
+    assert isinstance(data["samples"], list)
+    # fermo il thread lazy e campiono a mano: lo snapshot cresce di uno
+    auth.app.state.metrics.stop()
+    n0 = len(auth.get("/api/metrics").json()["samples"])
+    auth.app.state.metrics.sample_once()
+    data = auth.get("/api/metrics").json()
+    assert len(data["samples"]) == n0 + 1
+    assert data["samples"][-1]["containers"]["igautopost-app-1"] == 1.5  # 1.50% grezzo
+
+
+def test_api_apps_df_has_bytes(auth: TestClient) -> None:
+    df = auth.get("/api/apps").json()["server"]["df"]
+    assert df[0]["Name"] == "Images"
+    assert df[0]["bytes"] == int(2.65 * 1e9)

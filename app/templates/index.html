@@ -1,15 +1,43 @@
 {% extends "base.html" %}
+{% block extra_head %}<script src="/static/chart.umd.min.js?v={{ asset_version }}" defer></script>{% endblock %}
 {% block content %}
+<section class="hero card-glass" aria-label="Carico attuale del server">
+  <div class="hero-side">
+    <div class="now"><span class="now-num grad-text" id="kpi-cpu">–</span><span class="now-label">CPU ora</span></div>
+    <div class="now"><span class="now-num grad-text" id="kpi-mem">–</span><span class="now-label">RAM ora</span></div>
+    <div class="muted small mono" id="kpi-docker">docker …</div>
+  </div>
+  <div class="chart-wrap grow">
+    <canvas id="chart-load" role="img" aria-label="Grafico in tempo reale di CPU e RAM del server. Usa il pulsante Pausa in alto per fermare l'aggiornamento."></canvas>
+  </div>
+</section>
+
+<section class="charts-grid">
+  <div class="card-glass">
+    <div class="card-head"><h2>CPU per container</h2><span class="muted small">adesso</span></div>
+    <div class="chart-wrap small"><canvas id="chart-cpu" role="img" aria-label="Barre orizzontali con la percentuale di CPU attuale di ogni container"></canvas></div>
+  </div>
+  <div class="card-glass">
+    <div class="card-head"><h2>Disco</h2><span class="muted small">docker system df</span></div>
+    <div class="chart-wrap small"><canvas id="chart-disk" role="img" aria-label="Torta dello spazio occupato da immagini, container, volumi e build cache"></canvas></div>
+  </div>
+</section>
+
 <div id="panel-root">
   {% include "partials/apps.html" %}
 </div>
-<section class="card" id="jobs-card">
+
+<section class="card-glass" id="jobs-card">
   <div class="card-head"><h2>Deploy</h2><span class="muted small">ultimi job di redeploy</span></div>
   <ul id="jobs" class="jobs"><li class="muted small">Nessun deploy recente.</li></ul>
 </section>
-<section class="card" id="log-card" hidden>
-  <div class="card-head"><h2 id="log-title">Logs</h2><button class="btn small" id="log-close" type="button">Chiudi</button></div>
-  <pre class="mono log-view" id="log-view"></pre>
-</section>
+
+<div class="overlay" id="log-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="log-title">
+  <div class="card-glass log-modal">
+    <div class="card-head"><h2 id="log-title" class="mono">Logs</h2><button class="btn small glass" id="log-close" type="button">Chiudi</button></div>
+    <pre class="mono log-view" id="log-view"></pre>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" hidden></div>
 {% endblock %}

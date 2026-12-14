@@ -4,23 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token }}">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#070b16">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block title %}Kingwin Panel{% endblock %}</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/app.css?v={{ asset_version }}">
+  {% block extra_head %}{% endblock %}
   <script src="/static/app.js?v={{ asset_version }}" defer></script>
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 {% if logged_in %}
 <header class="topbar">
-  <span class="brand">⌁ Kingwin Panel</span>
-  <span class="muted small mono">{{ app_host }}</span>
+  <span class="brand">⌁&nbsp;Kingwin<span class="brand-grad">Panel</span></span>
+  <span class="muted small mono host-chip">{{ app_host }}</span>
   <span class="spacer"></span>
-  <button id="live-toggle" class="btn small" type="button" aria-pressed="true"><span class="live-dot" aria-hidden="true"></span><span class="live-label">Pausa</span></button>
+  <button id="live-toggle" class="btn small glass" type="button" aria-pressed="true" aria-label="Metti in pausa o riprendi l'aggiornamento automatico e i grafici"><span class="live-dot" aria-hidden="true"></span><span class="live-label">Pausa</span></button>
   <form method="post" action="/logout" class="logout-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button class="btn small" type="submit">Esci</button>
+    <button class="btn small glass" type="submit">Esci</button>
   </form>
 </header>
 {% endif %}

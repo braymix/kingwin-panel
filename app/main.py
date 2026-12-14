@@ -28,6 +28,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.config import Settings
 from app.docker import TAG_RE, DockerClient, build_apps
+from app.metrics import MetricsSampler
 from app.security import (
     CSRF_FIELD,
     LoginRateLimiter,
@@ -54,8 +55,10 @@ ACTIONS = ("start", "stop", "restart")
 
 def _asset_version() -> str:
     h = hashlib.sha256()
-    for name in ("app.css", "app.js"):
-        h.update((BASE_DIR / "static" / name).read_bytes())
+    for name in ("app.css", "app.js", "chart.umd.min.js"):
+        p = BASE_DIR / "static" / name
+        if p.is_file():
+            h.update(p.read_bytes())
     return h.hexdigest()[:10]
 
 
@@ -64,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="kingwin-panel", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.docker = DockerClient(settings.apps_dir, settings.deploy_script, settings.docker_bin)
+    app.state.metrics = MetricsSampler(app.state.docker, interval_s=5, max_samples=720)
     jobs: dict[str, dict[str, Any]] = {}
     app.state.jobs = jobs
     app.state.jobs_lock = threading.Lock()
@@ -207,6 +211,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_apps(_s: Annotated[dict[str, object], Depends(require_login)]) -> JSONResponse:
         server, apps, _stats = build_apps(app.state.docker)
         return JSONResponse({"server": server, "apps": [a.to_dict() for a in apps]})
+
+    @app.get("/api/metrics")
+    def api_metrics(_s: Annotated[dict[str, object], Depends(require_login)]) -> JSONResponse:
+        sampler: MetricsSampler = app.state.metrics
+        sampler.ensure_started()  # thread lazy: parte alla prima richiesta (nei test resta fermo)
+        return JSONResponse({"interval_s": sampler.interval_s, "samples": sampler.snapshot()})
 
     @app.post("/api/apps/{app_name}/action")
     async def api_action(

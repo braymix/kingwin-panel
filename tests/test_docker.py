@@ -106,7 +106,14 @@ class FakeDockerClient(DockerClient):
             return '{"Name":"Images","TotalCount":22,"Size":"2.65GB"}\n'
         if args[:1] == ["info"]:
             return json.dumps(
-                {"ServerVersion": "27.5.1", "Containers": 3, "ContainersRunning": 2, "Images": 22}
+                {
+                    "ServerVersion": "27.5.1",
+                    "Containers": 3,
+                    "ContainersRunning": 2,
+                    "Images": 22,
+                    "NCPU": 4,
+                    "MemTotal": 8 * 1024**3,
+                }
             )
         if args[:1] == ["version"]:
             return json.dumps({"Server": {"Version": "27.5.1"}})

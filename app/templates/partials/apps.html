@@ -1,13 +1,12 @@
 <section class="kpis" aria-label="Stato del server">
-  <div class="kpi"><span class="kpi-num">{{ server.running or 0 }}/{{ server.containers or 0 }}</span><span class="kpi-label">contenitori attivi</span></div>
-  <div class="kpi"><span class="kpi-num">{{ apps|length }}</span><span class="kpi-label">app</span></div>
-  <div class="kpi"><span class="kpi-num">{{ server.images or 0 }}</span><span class="kpi-label">immagini</span></div>
-  <div class="kpi"><span class="kpi-num mono small-kpi">{% for d in server.df %}{% if d.Name == 'Images' %}{{ d.Size }} ({{ d.Reclaimable }}){% endif %}{% endfor %}</span><span class="kpi-label">disco immagini</span></div>
-  <div class="kpi"><span class="kpi-num mono small-kpi">docker {{ server.version or '?' }}</span><span class="kpi-label">motore</span></div>
+  <div class="kpi card-glass"><span class="kpi-num">{{ server.running or 0 }}<span class="kpi-of">/{{ server.containers or 0 }}</span></span><span class="kpi-label">contenitori attivi</span></div>
+  <div class="kpi card-glass"><span class="kpi-num">{{ apps|length }}</span><span class="kpi-label">app</span></div>
+  <div class="kpi card-glass"><span class="kpi-num">{{ server.images or 0 }}</span><span class="kpi-label">immagini</span></div>
+  <div class="kpi card-glass"><span class="kpi-num">{% for d in server.df %}{% if d.Name == 'Images' %}{{ d.Size }}{% endif %}{% endfor %}</span><span class="kpi-label">disco immagini</span></div>
 </section>
 <div class="apps-grid">
   {% for app in apps %}
-  <section class="card app-card st-{{ app.status }}" data-app="{{ app.name }}">
+  <section class="card-glass app-card st-{{ app.status }}" data-app="{{ app.name }}">
     <div class="app-head">
       <h2 class="mono">{{ app.name }}</h2>
       <span class="badge st-{{ app.status }}">{{ STATUS_LABELS[app.status] }}</span>
@@ -21,10 +20,10 @@
         <span class="cname mono">{{ c.name }}</span>
         <span class="muted small ellipsis" title="{{ c.image }}">{{ c.image }}</span>
         {% if c.stats %}
-        <span class="meter" role="img" aria-label="CPU {{ c.stats.cpu }}, memoria {{ c.stats.mem }}"><i style="width: {{ c.stats.cpu_pct }}%"></i></span>
-        <span class="mono tiny muted">{{ c.stats.cpu }}</span>
+        <span class="meter" role="img" aria-label="CPU {{ c.stats.cpu }}, RAM {{ c.stats.mem }}"><i style="width: {{ c.stats.cpu_pct }}%"></i></span>
+        <span class="mono tiny muted">CPU {{ c.stats.cpu }} · RAM {{ c.stats.mem }}</span>
         {% endif %}
-        <button class="btn small" type="button" data-logs="{{ c.name }}">Logs</button>
+        <button class="btn small glass" type="button" data-logs="{{ c.name }}">Logs</button>
       </li>
       {% else %}
       <li class="muted small">Nessun container.</li>

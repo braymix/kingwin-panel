@@ -2,8 +2,8 @@
 {% block title %}Accedi · Kingwin Panel{% endblock %}
 {% block content %}
 <div class="login-wrap">
-  <form class="card login-card" method="post" action="/login">
-    <h1>⌁ Kingwin Panel</h1>
+  <form class="card-glass login-card" method="post" action="/login">
+    <h1 class="brand big">⌁&nbsp;Kingwin<span class="brand-grad">Panel</span></h1>
     <p class="muted small">Tutte le app del server, un'unica pagina.</p>
     {% if error %}<p class="error-text" role="alert">{{ error }}</p>{% endif %}
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

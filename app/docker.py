@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from app.metrics import parse_size
+
 HOST_RE = re.compile(r"Host\(`([^`]+)`\)")
 TAG_RE = re.compile(r"^(sha-[0-9a-f]{7}|latest)$")
 
@@ -240,7 +242,7 @@ def build_apps(
         "containers": info.get("Containers"),
         "running": info.get("ContainersRunning"),
         "images": info.get("Images"),
-        "df": df,
+        "df": [{**d, "bytes": parse_size(str(d.get("Size", "")))} for d in df],
     }
     apps: dict[str, AppView] = {}
     for name in client.deployable_apps():
